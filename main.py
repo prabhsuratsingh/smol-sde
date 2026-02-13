@@ -3,10 +3,13 @@ import sys
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+
+
 from functions.get_files_info import SCHEMA_GET_FILES_INFO
 from functions.get_file_content import SCHEMA_GET_FILE_CONTENT
 from functions.run_python_file import SCHEMA_RUN_PYTHON_FILE
 from functions.write_file import SCHEMA_WRITE_FILE
+from call_function import call_function
 
 load_dotenv()
 
@@ -65,7 +68,9 @@ def main():
 
     if response.function_calls:
         for function_call in response.function_calls:
-            print(f"Calling function: {function_call.name}({function_call.args})")
+            # print(f"Calling function: {function_call.name}({function_call.args})")
+            result = call_function(function_call, verbose)
+            print(result)
     else:
         print(response.text)
 
