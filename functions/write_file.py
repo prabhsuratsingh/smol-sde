@@ -1,4 +1,6 @@
 import os 
+from google.genai import types
+
 
 def write_file(work_dir, file_path, content):
     abs_working_dir = os.path.abspath(work_dir)
@@ -23,3 +25,21 @@ def write_file(work_dir, file_path, content):
         return f'Successfully wrote to "{file_path}" ({len(content)}) characters'
     except Exception as e:
         return f"Failed to write to file : {file_path}, {e}"
+    
+SCHEMA_WRITE_FILE = types.FunctionDeclaration(
+    name="write_file",
+    description="Overwrites an existing file or writes to a new file if it doesn't exist (and creates required parent dirs safely), contrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The path to the file to write",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="The content to write to the file as a string.",
+            ),
+        },
+    ),
+)

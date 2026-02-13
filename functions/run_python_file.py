@@ -1,5 +1,7 @@
 import os
 import subprocess
+from google.genai import types
+
 
 def run_python_file(work_dir, file_path, args=[]):
     abs_working_dir = os.path.abspath(work_dir)
@@ -38,3 +40,24 @@ STDERR: {output.stderr}
 
     except Exception as e:
         return f"Error executing Python file : {e}"
+    
+SCHEMA_RUN_PYTHON_FILE = types.FunctionDeclaration(
+    name="run_python_file",
+    description="Runs python file with python interpreter. Accepts additional CLI args as an optional array.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The file to run, relative to the working directory.",
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,
+                description="An optional array of strings to be used as the CLI args for the Python file.",
+                items=types.Schema(
+                    type=types.Type.STRING
+                ),
+            ),
+        },
+    ),
+)

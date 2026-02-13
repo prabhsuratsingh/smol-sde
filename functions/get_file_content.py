@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 
 from core.config import MAX_CHARS
 
@@ -27,3 +28,17 @@ def get_file_content(working_dir, file_path):
     
     except Exception as e:
         return f"Exception reading file: {e}"
+    
+SCHEMA_GET_FILE_CONTENT = types.FunctionDeclaration(
+    name="get_file_content",
+    description="Gets the contents of the given file as a string, contrained to working directory",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The path to the file, from the working directory",
+            ),
+        },
+    ),
+)
