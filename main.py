@@ -5,6 +5,7 @@ from google import genai
 from google.genai import types
 
 
+from core.config import MAX_ITERS
 from functions.get_files_info import SCHEMA_GET_FILES_INFO
 from functions.get_file_content import SCHEMA_GET_FILE_CONTENT
 from functions.run_python_file import SCHEMA_RUN_PYTHON_FILE
@@ -60,22 +61,31 @@ def main():
         tools=[available_functions], system_instruction=SYSTEM_PROMPT
     )
 
-    response = client.models.generate_content(
-        model='gemini-2.5-flash',
-        contents=messages,
-        config=CONFIG
-    )
+    for i in range(0, MAX_ITERS):
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=messages,
+            config=CONFIG
+        )
 
-    if response.function_calls:
-        for function_call in response.function_calls:
-            # print(f"Calling function: {function_call.name}({function_call.args})")
-            result = call_function(function_call, verbose)
-            print(result)
-    else:
-        print(response.text)
+        if verbose:
+            print(f"Prompt Tokens : {response.usage_metadata.prompt_token_count}")
+            print(f"Response Tokens : {response.usage_metadata.candidates_token_count}")
 
-    if verbose:
-        print(f"Prompt Tokens : {response.usage_metadata.prompt_token_count}")
-        print(f"Response Tokens : {response.usage_metadata.candidates_token_count}")
+        if response.candidates:
+            for candidate in response.candidates:
+                if candidate.content is None:
+                    continue
+                messages.append(candidate.content)
+
+        if response.function_calls:
+            for function_call in response.function_calls:
+                # print(f"Calling function: {function_call.name}({function_call.args})")
+                result = call_function(function_call, verbose)
+                messages.append(result)
+        else:
+            print(response.text)
+            return
+
 
 main()
